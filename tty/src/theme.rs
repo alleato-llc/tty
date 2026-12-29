@@ -6,17 +6,35 @@
 //! terminal *and* re-themes the chrome, so the whole window moves together.
 
 use iced::Color;
-use rime::theme::{builtin_themes, parse_color, Palette, DRACULA};
+use rime::theme::{parse_color, BuiltinTheme, Chrome, Palette};
 
 use phosphor::TerminalStyle;
 
 use crate::settings::Settings;
+
+/// The themes the settings picker offers, the first being the default. rime ships
+/// more (its retro ones, say `BuiltinTheme::Windows95`): add one here to offer it,
+/// and its ANSI colors to [`terminal_for`], or its terminal is the default dark one.
+const OFFERED: &[BuiltinTheme] = &[
+    BuiltinTheme::Dracula,
+    BuiltinTheme::Nord,
+    BuiltinTheme::GruvboxDark,
+    BuiltinTheme::SolarizedDark,
+    BuiltinTheme::SolarizedLight,
+    BuiltinTheme::GitHubLight,
+    BuiltinTheme::NeonNights,
+    BuiltinTheme::Phosphor,
+    BuiltinTheme::MacOsLight,
+    BuiltinTheme::MacOsDark,
+];
 
 /// The active look: a rime chrome [`Palette`] (status bar, tab strip) and the
 /// [`TerminalStyle`] the terminal renders with.
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
     pub palette: Palette,
+    /// The shape of the controls: rime's own but for a retro theme.
+    pub chrome: Chrome,
     pub terminal: TerminalStyle,
 }
 
@@ -29,13 +47,13 @@ impl Theme {
     /// Build a named built-in theme: chrome from rime, terminal from its base16 scheme.
     /// An unknown name falls back to Dracula.
     pub fn named(name: &str) -> Self {
-        let palette = builtin_themes()
+        let theme = OFFERED
             .iter()
-            .find(|(n, _, _)| n.eq_ignore_ascii_case(name))
-            .map(|(_, p, _)| *p)
-            .unwrap_or(DRACULA);
+            .find(|theme| theme.name().eq_ignore_ascii_case(name))
+            .unwrap_or(&OFFERED[0]);
         Self {
-            palette,
+            palette: theme.palette(),
+            chrome: theme.chrome(),
             terminal: terminal_for(name),
         }
     }
@@ -47,6 +65,7 @@ impl Theme {
         if let Some(terminal) = s.custom_style() {
             return Self {
                 palette: chrome_from_terminal(&terminal),
+                chrome: Chrome::SOFT,
                 terminal,
             };
         }
@@ -62,9 +81,9 @@ impl Default for Theme {
 
 /// The display-ordered built-in theme names, for the settings picker.
 pub fn theme_names() -> Vec<String> {
-    builtin_themes()
+    OFFERED
         .iter()
-        .map(|(n, _, _)| n.to_string())
+        .map(|theme| theme.name().to_string())
         .collect()
 }
 
