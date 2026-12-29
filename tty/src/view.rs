@@ -146,6 +146,7 @@ fn main_view(state: &Tty) -> Element<'_, Message> {
     let op = state.window_opacity();
     // Open the (faded) theme palette for this render pass (RAII, drops at end).
     let _scope = theme::enter(crate::theme::fade_palette(state.theme.palette, op));
+    let _chrome = theme::enter_chrome(state.theme.chrome);
     let t = theme::tokens();
     let style = crate::theme::fade_style(state.theme.terminal, op);
     let bg = style.bg;
@@ -773,6 +774,7 @@ fn detached_view<'a>(
 ) -> Element<'a, Message> {
     let op = state.window_opacity();
     let _scope = theme::enter(crate::theme::fade_palette(state.theme.palette, op));
+    let _chrome = theme::enter_chrome(state.theme.chrome);
     let t = theme::tokens();
     let style = crate::theme::fade_style(state.theme.terminal, op);
     let bg = style.bg;
