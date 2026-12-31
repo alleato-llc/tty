@@ -82,6 +82,8 @@ fn main() -> anyhow::Result<()> {
     .title(view::title)
     .theme(|state: &Tty, _window| state::theme(state))
     .subscription(subscription::subscription)
+    // rime draws its icons in it, a dropdown's arrows among them.
+    .font(rime::icons::FONT_BYTES)
     .run()
     .map_err(|e| anyhow::anyhow!("UI error: {e}"))
 }

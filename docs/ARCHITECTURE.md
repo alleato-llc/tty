@@ -485,9 +485,10 @@ which is why `snapshots/*-wgpu.png` (recorded on macOS/Metal, for local dev iter
 were historically excluded from CI. `iced_test` also compiles in a `tiny-skia` software
 rasterizer (an iced default feature, no extra Cargo work needed) with zero GPU/display
 dependency, selectable via `ICED_TEST_BACKEND=tiny-skia` — forcing it makes CI's
-`snapshots/*-tiny-skia.png` baselines fully portable: verified byte-for-byte identical
-across independent fresh Linux containers (matching the `ubuntu-latest` CI runner), no
-`xvfb` needed for that step. `.github/workflows/ci.yml`'s `rust` job runs it as a
+`snapshots/*-tiny-skia.png` baselines reproducible on one version of Ubuntu, with no
+`xvfb` needed for that step. The terminal text is in Liberation Mono, which the tests name
+and CI installs; the runner's version is pinned, and the baselines come from
+`snapshot-baselines.yml` on that same version. `.github/workflows/ci.yml`'s `rust` job runs it as a
 separate step from the `xvfb`-wrapped unit/behavior run.
 
 **Coverage** (`cargo-llvm-cov`, workspace-scoped: `cathode`/`phosphor`/`tty`, not rime

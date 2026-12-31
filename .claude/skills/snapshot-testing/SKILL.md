@@ -68,6 +68,12 @@ fn my_surface_view() {
   `behavior.rs` — the 3-init trap (`error[E0063]: missing field`).
 - **`Settings::save` is a no-op under `cfg(test)`**, so `behavior::*` can drive real `update()`
   without rewriting the developer's settings file. Rely on it; don't defeat it.
+- **The `-tiny-skia` baselines come from CI**, not from your machine: run the
+  `snapshot-baselines.yml` workflow and commit its artifact. Its runner's Ubuntu is pinned to
+  the one in `ci.yml`, and `settings()` in `snapshot.rs` names the monospace font: left to
+  itself, the text library takes whichever it finds first.
+- **rime is built from its `main`**, so a change to how rime looks fails these too. Look at the
+  images before accepting them: an empty box is a missing glyph, not a new look.
 - Snapshots don't run in `cargo test` (the serial group can't be expressed there) — use nextest.
 
 ## rime's equivalent

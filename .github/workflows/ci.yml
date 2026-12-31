@@ -48,7 +48,10 @@ jobs:
     name: Rust (fmt, clippy, test, build)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-latest
+    # Pinned, not `latest`: the snapshots' text is in the system's fonts, which a new
+    # Ubuntu can change. Raise it together with snapshot-baselines.yml and
+    # regenerate the baselines there.
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4
@@ -94,7 +97,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
-            libdbus-1-dev xvfb
+            libdbus-1-dev fonts-liberation xvfb
 
       # nextest is the test runner. The default run (`.config/nextest.toml`'s
       # default-filter) covers unit + behavior; snapshots are run as their own step
@@ -155,7 +158,10 @@ jobs:
     name: Coverage (cargo-llvm-cov)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-latest
+    # Pinned, not `latest`: the snapshots' text is in the system's fonts, which a new
+    # Ubuntu can change. Raise it together with snapshot-baselines.yml and
+    # regenerate the baselines there.
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4
@@ -191,7 +197,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
-            libdbus-1-dev
+            libdbus-1-dev fonts-liberation
 
       - name: Install nextest + cargo-llvm-cov
         uses: taiki-e/install-action@v2

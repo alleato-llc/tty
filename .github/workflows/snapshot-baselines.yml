@@ -28,9 +28,9 @@ permissions:
 
 jobs:
   baselines:
-    name: Render baselines (tiny-skia, ubuntu-latest)
+    name: Render baselines (tiny-skia, ubuntu-26.04)
     # MUST match ci.yml's runner — that is the entire point of this workflow.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
-            libdbus-1-dev
+            libdbus-1-dev fonts-liberation
 
       - name: Install nextest
         uses: taiki-e/install-action@nextest
