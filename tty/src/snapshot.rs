@@ -151,7 +151,17 @@ fn populated() -> Tty {
 }
 
 /// The app's own fonts, so a snapshot shows what a window does.
+///
+/// On Linux it also names the monospace font. The text library asks for Noto Sans Mono,
+/// and without it takes the first monospace font on the disk, which is one on some of
+/// GitHub's runners and another on others.
 fn settings() -> iced::Settings {
+    if cfg!(target_os = "linux") {
+        let mut fonts = iced::advanced::graphics::text::font_system()
+            .write()
+            .expect("the font system");
+        fonts.raw().db_mut().set_monospace_family("Liberation Mono");
+    }
     iced::Settings {
         fonts: vec![rime::icons::FONT_BYTES.into()],
         ..iced::Settings::default()
