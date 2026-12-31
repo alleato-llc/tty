@@ -48,7 +48,10 @@ jobs:
     name: Rust (fmt, clippy, test, build)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-latest
+    # Pinned, not `latest`: the snapshots' text is in the system's monospace font,
+    # which a new Ubuntu can change. Raise it together with snapshot-baselines.yml
+    # and regenerate the baselines there.
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4
@@ -155,7 +158,10 @@ jobs:
     name: Coverage (cargo-llvm-cov)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-latest
+    # Pinned, not `latest`: the snapshots' text is in the system's monospace font,
+    # which a new Ubuntu can change. Raise it together with snapshot-baselines.yml
+    # and regenerate the baselines there.
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4

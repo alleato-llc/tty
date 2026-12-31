@@ -150,6 +150,19 @@ fn populated() -> Tty {
     }
 }
 
+/// The app's own fonts, so a snapshot shows what a window does.
+fn settings() -> iced::Settings {
+    iced::Settings {
+        fonts: vec![rime::icons::FONT_BYTES.into()],
+        ..iced::Settings::default()
+    }
+}
+
+/// A simulator at the default size, with the app's fonts.
+fn simulator<'a>(view: iced::Element<'a, Message>) -> iced_test::Simulator<'a, Message> {
+    iced_test::Simulator::with_settings(settings(), view)
+}
+
 /// Render the main (tabbed) chrome of `tty` for a snapshot — the daemon's `root_view`
 /// keyed on the main window.
 fn main_chrome(tty: &Tty) -> iced::Element<'_, crate::message::Message> {
@@ -160,7 +173,7 @@ fn main_chrome(tty: &Tty) -> iced::Element<'_, crate::message::Message> {
 fn terminal_view() {
     let tty = populated();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -189,7 +202,7 @@ fn failed_command_marker_view() {
     tty.tabs[0] = Tab::new(term);
     tty.active = 0;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -210,7 +223,7 @@ fn env_status_bar_cell_view() {
     tty.settings.status_bar_metrics = vec![metric("env", "sparkline")];
     tty.settings.status_bar_autohide = Some(false);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -252,7 +265,7 @@ fn env_view_compact_view() {
     tty.settings.shell_integration.env_editing = Some(true);
     tty.env_vars = sample_env_vars();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -281,7 +294,7 @@ fn env_view_compact_scroll_view() {
         })
         .collect();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -306,7 +319,7 @@ fn env_view_view() {
     tty.settings.shell_integration.env_editing = Some(true);
     tty.env_vars = sample_env_vars();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -332,7 +345,7 @@ fn env_add_modal_view() {
     tty.env_set_name = "API_TOKEN".into();
     tty.env_set_value = "s3cr3t".into();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -362,7 +375,7 @@ fn prompt_gutter_view() {
     tty.tabs[0] = Tab::new(term);
     tty.active = 0;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -403,7 +416,7 @@ fn cross_group_drag_moves_a_tab_through_the_widget_tree() {
     // Press the left pane's first tab: arms the drag (both strips now render).
     tty.select_pane_tab(win, left, 0);
 
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let _ = sim.snapshot(&crate::state::theme(&tty)); // force a layout pass
                                                       // Drag the pointer deep into the right pane's *terminal body* (not its narrow tab):
                                                       // the whole pane is a drop zone during a drag, so this still registers the move.
@@ -453,7 +466,7 @@ fn right_click_anywhere_on_a_pane_strip_opens_the_pane_tab_menu() {
     }
     // A few points across the strip row: on the first tab, between tabs, and past the last.
     for pos in [(30.0, 51.0), (200.0, 51.0), (600.0, 51.0)] {
-        let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+        let mut sim = simulator(main_chrome(&tty));
         let _ = sim.snapshot(&crate::state::theme(&tty));
         sim.point_at(iced::Point::new(pos.0, pos.1));
         let _ = sim.simulate(vec![
@@ -500,7 +513,7 @@ fn pane_tabs_view() {
         g.active = 0;
     }
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -531,7 +544,7 @@ fn split_pane_view() {
         )),
     );
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -560,7 +573,7 @@ fn metric_pane_view() {
         crate::state::Pane::Metric(crate::settings::MetricKind::Procs),
     );
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -580,7 +593,7 @@ fn pane_replace_pick_view() {
     let mut tty = populated();
     tty.pane_replace_pending = Some(crate::settings::MetricKind::Cpu);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -601,7 +614,7 @@ fn pane_replace_confirm_view() {
     let pane = tty.tabs[tty.active].focus;
     tty.pane_replace_confirm = Some((win, pane, crate::settings::MetricKind::Cpu));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -626,7 +639,7 @@ fn force_kill_confirm_view() {
     )];
     tty.kill_confirm = Some((412, "Google Chrome".to_string()));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -645,7 +658,7 @@ fn rename_bar_view() {
     let mut tty = populated();
     tty.renaming = Some((crate::state::RenameTarget::Tab(0), "deploy".to_string()));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -670,7 +683,7 @@ fn detached_window_view() {
     tty.detach_origin.insert(win, 0);
     tty.focused_window = Some(win);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(root_view(&tty, win));
+    let mut sim = simulator(root_view(&tty, win));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -747,7 +760,7 @@ fn scrollback_panel_view() {
     tty.scrollback_expanded.insert(1);
     tty.scrollback_selected = Some(3);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -792,7 +805,7 @@ fn scrollback_cleared_command_row_view() {
     };
     tty.show_scrollback = true;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -840,7 +853,7 @@ fn tty_with_open_scrollback_panel() -> Tty {
 /// it being swallowed or misrouted to something else (e.g. the pane underneath).
 fn assert_dispatches_scrollback_right_click(events: Vec<iced::Event>) {
     let tty = tty_with_open_scrollback_panel();
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let _ = sim.snapshot(&crate::state::theme(&tty)); // force a layout pass
     sim.point_at(iced::Point::new(300.0, 273.0)); // over the "$ ls" header row
     let statuses = sim.simulate(events);
@@ -930,7 +943,7 @@ fn scrollback_output_row_context_menu_view() {
         at,
     ));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -983,7 +996,7 @@ fn scrollback_command_row_context_menu_view() {
         at,
     ));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1066,7 +1079,7 @@ fn settings_history_browser_view() {
     // <date>" caption, and the monospace command table with one row selected.
     let (tty, _) = tty_in_archive_browser();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1096,7 +1109,7 @@ fn settings_history_row_context_menu_view() {
     tty.pointer = at;
     tty.menu = Some((MenuKind::SettingsHistoryRow(target), at));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1119,7 +1132,7 @@ fn settings_appearance_theme_pane_view() {
     tty.settings_section = 0;
     tty.appearance_tab = 0;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1141,7 +1154,7 @@ fn settings_shell_section_view() {
     tty.show_settings = true;
     tty.settings_section = 5;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1165,7 +1178,7 @@ fn settings_appearance_statusbar_pane_view() {
     tty.settings_section = 0;
     tty.appearance_tab = 2;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1191,7 +1204,7 @@ fn metrics_section_view() {
     tty.show_settings = true;
     tty.settings_section = 3;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1219,7 +1232,7 @@ fn settings_appearance_clock_format_view() {
     tty.show_settings = true;
     tty.settings_section = 3;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1242,7 +1255,7 @@ fn settings_appearance_terminal_pane_view() {
     tty.settings_section = 0;
     tty.appearance_tab = 3;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1264,7 +1277,7 @@ fn settings_appearance_window_pane_view() {
     tty.settings_section = 0;
     tty.appearance_tab = 4;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1285,7 +1298,7 @@ fn tab_context_menu_view() {
     tty.pointer = at;
     tty.menu = Some((MenuKind::Tab, at));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1322,7 +1335,7 @@ fn status_bar_machine_stats_view() {
         .into_iter()
         .collect();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1393,7 +1406,7 @@ fn status_bar_metric_styles_view() {
     tty.settings.status_bar_metrics = vec![metric("cpu", "sparkline"), metric("mem", "number")];
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1415,7 +1428,7 @@ fn status_bar_metrics_shed_when_narrow_view() {
     tty.window_width = 400.0;
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1441,7 +1454,7 @@ fn status_bar_rate_metrics_view() {
     ];
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1462,7 +1475,7 @@ fn status_bar_net_io_view() {
     tty.settings.status_bar_metrics = vec![metric("net_io", "sparkline")];
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1483,7 +1496,7 @@ fn status_bar_disk_io_view() {
     tty.settings.status_bar_metrics = vec![metric("disk_io", "sparkline")];
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1509,7 +1522,7 @@ fn metric_detail_popover_view() {
         crate::settings::MetricKind::DiskIo,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1535,7 +1548,7 @@ fn metric_detail_popover_empty_view() {
         crate::settings::MetricKind::DiskR,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1561,7 +1574,7 @@ fn metric_detail_memory_view() {
         crate::settings::MetricKind::Mem,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1619,7 +1632,7 @@ fn status_bar_uptime_cells_view() {
     tty.metrics.system_uptime_secs = Some(3 * 86_400 + 4 * 3600 + 12 * 60);
     tty.metrics.session_uptime_secs = Some(2 * 3600 + 15 * 60);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1644,7 +1657,7 @@ fn metric_detail_uptime_view() {
         crate::settings::MetricKind::Uptime,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1674,7 +1687,7 @@ fn status_bar_edit_mode_view() {
     seed_metric_sample(&mut tty);
     tty.status_bar_edit = true;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1702,7 +1715,7 @@ fn status_bar_edit_dragging_view() {
     tty.status_metric_drag = Some(0);
     tty.status_metric_drop = Some(1);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1730,7 +1743,7 @@ fn status_bar_scrolled_view() {
     tty.status_bar_scroll = 1;
     seed_metric_sample(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1773,7 +1786,7 @@ fn status_bar_procs_view() {
     seed_metric_sample(&mut tty);
     seed_processes(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1798,7 +1811,7 @@ fn metric_detail_procs_view() {
         crate::settings::MetricKind::Procs,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1853,7 +1866,7 @@ fn metric_detail_proc_one_view() {
         ],
     ));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1886,7 +1899,7 @@ fn proc_row_context_menu_view() {
         tty.pointer,
     ));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1913,7 +1926,7 @@ fn status_bar_alert_view() {
         .into_iter()
         .collect();
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1934,7 +1947,7 @@ fn status_bar_load_view() {
     seed_metric_sample(&mut tty);
     seed_load(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1959,7 +1972,7 @@ fn metric_detail_load_view() {
         crate::settings::MetricKind::Load,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -1993,7 +2006,7 @@ fn status_bar_battery_view() {
     seed_metric_sample(&mut tty);
     seed_battery(&mut tty);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2017,7 +2030,7 @@ fn metric_detail_battery_view() {
         crate::settings::MetricKind::Battery,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2043,7 +2056,7 @@ fn metric_detail_cpu_all_view() {
         crate::settings::MetricKind::CpuAll,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2068,7 +2081,7 @@ fn metric_detail_cpu_cores_view() {
         crate::settings::MetricKind::CpuCores,
     )];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2092,7 +2105,7 @@ fn metric_detail_popover_resized_view() {
     pop.size = Some((480.0, 280.0));
     tty.metric_details = vec![pop];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2120,7 +2133,7 @@ fn metric_detail_popover_expanded_view() {
     tty.metric_details = vec![pop];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
     let mut sim = iced_test::Simulator::with_size(
-        iced::Settings::default(),
+        settings(),
         iced::Size::new(1100.0, 800.0),
         main_chrome(&tty),
     );
@@ -2153,7 +2166,7 @@ fn metric_detail_pinned_view() {
     ];
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
     let mut sim = iced_test::Simulator::with_size(
-        iced::Settings::default(),
+        settings(),
         iced::Size::new(1024.0, 768.0),
         main_chrome(&tty),
     );
@@ -2177,7 +2190,7 @@ fn status_bar_autohidden_view() {
     tty.settings.status_bar_autohide = Some(true);
     tty.pointer = iced::Point::new(300.0, 40.0);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2201,7 +2214,7 @@ fn status_bar_disabled_view() {
     tty.pointer = iced::Point::new(300.0, 760.0);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
     let mut sim = iced_test::Simulator::with_size(
-        iced::Settings::default(),
+        settings(),
         iced::Size::new(1024.0, 768.0),
         main_chrome(&tty),
     );
@@ -2225,7 +2238,7 @@ fn status_bar_revealed_view() {
     tty.settings.status_bar_autohide = Some(true);
     tty.pointer = iced::Point::new(300.0, tty.window_height - 8.0);
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2253,7 +2266,7 @@ fn enable_history_dialog_with_fanout_knob_view() {
     tty.settings.history_fanout = Some("auto".to_string());
     tty.passphrase_prompt = Some(PassphrasePrompt::new(PassphrasePromptKind::Enable));
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2286,7 +2299,7 @@ fn settings_history_off_view() {
     tty.settings.encrypted_history_enabled = Some(false);
     tty.settings.history_key_source = Some("passphrase".to_string());
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2307,7 +2320,7 @@ fn settings_history_on_keychain_view() {
     tty.settings.encrypted_history_enabled = Some(true);
     tty.settings.history_key_source = Some("keychain".to_string());
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2329,7 +2342,7 @@ fn settings_history_locked_view() {
     tty.settings.history_key_source = Some("passphrase".to_string());
     tty.history_locked = true;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2351,7 +2364,7 @@ fn settings_history_start_failed_view() {
     tty.settings.history_key_source = Some("keychain".to_string());
     tty.history_start_failed = true;
     std::fs::create_dir_all("snapshots").expect("create snapshots dir");
-    let mut sim = iced_test::Simulator::new(main_chrome(&tty));
+    let mut sim = simulator(main_chrome(&tty));
     let snap = sim
         .snapshot(&crate::state::theme(&tty))
         .expect("render snapshot");
@@ -2378,11 +2391,8 @@ fn generate_landing_shots() {
     // Render one shot at a window size proportioned to its content, so the terminal fills
     // the frame (a small window is genuinely how the app renders small — no cropping).
     let save1 = |tty: &Tty, name: &str, w: f32, h: f32| {
-        let mut sim = iced_test::Simulator::with_size(
-            Default::default(),
-            iced::Size::new(w, h),
-            main_chrome(tty),
-        );
+        let mut sim =
+            iced_test::Simulator::with_size(settings(), iced::Size::new(w, h), main_chrome(tty));
         let snap = sim.snapshot(&crate::state::theme(tty)).expect("render");
         let tmp = format!("snapshots/_shot-{name}.png");
         // `matches_image` only WRITES the file when it is absent; with one already

@@ -28,9 +28,9 @@ permissions:
 
 jobs:
   baselines:
-    name: Render baselines (tiny-skia, ubuntu-latest)
+    name: Render baselines (tiny-skia, ubuntu-26.04)
     # MUST match ci.yml's runner — that is the entire point of this workflow.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout tty
         uses: actions/checkout@v4
